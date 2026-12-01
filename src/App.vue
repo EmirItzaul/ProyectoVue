@@ -4,15 +4,21 @@ import LoginForm from './components/LoginForm.vue'
 import PerfilUsuario from './components/PerfilUsuario.vue'
 import ListaItems from './components/ListaItems.vue'
 import DetalleItem from './components/DetalleItem.vue'
+import FormularioItem from './components/FormularioItem.vue'
 const token = ref(localStorage.getItem('token'))
 const itemSeleccionado = ref(null)
+const mostrarFormulario = ref(false)
+const itemEditando = ref(null)
+const recargarPerfil = ref(0)
 function alIniciarSesion(nuevoToken) {
 token.value = nuevoToken
+    
 }
 function alCerrarSesion() {
 localStorage.removeItem('token')
 token.value = null
 itemSeleccionado.value = null
+cerrarFormulario()
 }
 function verDetalle(id) {
 itemSeleccionado.value = id
@@ -20,18 +26,49 @@ itemSeleccionado.value = id
 function volverALista() {
 itemSeleccionado.value = null
 }
+// Formulario vacío para crear
+function nuevoItem() {
+itemEditando.value = null
+mostrarFormulario.value = true
+}
+// Formulario lleno con los datos del item
+function editarItem(item) {
+itemEditando.value = item
+mostrarFormulario.value = true
+}
+function cerrarFormulario() {
+mostrarFormulario.value = false
+itemEditando.value = null
+}
+function alGuardar() {
+cerrarFormulario()
+recargarPerfil.value++
+}
+function alEliminar() {
+recargarPerfil.value++
+}
 </script>
-Entregable 4: Listado y detalle de items
-Page 10 of 16
 <template>
 <template v-if="token">
-<PerfilUsuario @sesion-cerrada="alCerrarSesion" />
+<PerfilUsuario :key="recargarPerfil" @sesion-cerrada="alCerrarSesion" />
+<FormularioItem
+v-if="mostrarFormulario"
+:item="itemEditando"
+@guardado="alGuardar"
+@cancelar="cerrarFormulario"
+/>
 <DetalleItem
-v-if="itemSeleccionado"
+v-else-if="itemSeleccionado"
 :id="itemSeleccionado"
 @volver="volverALista"
 />
-<ListaItems v-else @ver-detalle="verDetalle" />
+<ListaItems
+v-else
+@ver-detalle="verDetalle"
+@nuevo="nuevoItem"
+@editar="editarItem"
+@eliminado="alEliminar"
+/>
 </template>
 <LoginForm v-else @sesion-iniciada="alIniciarSesion" />
 </template>
