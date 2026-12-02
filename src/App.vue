@@ -12,7 +12,7 @@ const itemEditando = ref(null)
 const recargarPerfil = ref(0)
 function alIniciarSesion(nuevoToken) {
 token.value = nuevoToken
-    
+        
 }
 function alCerrarSesion() {
 localStorage.removeItem('token')
